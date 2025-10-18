@@ -55,9 +55,7 @@ class RegisterController extends Controller
 
         $validator = Validator::make($request->all(), [
             'name' => 'required|string|max:255',
-            'gender' => 'required|in:male,female,other',
             'email' => 'required|email|unique:users,email',
-            'number' => 'required|numeric',
             'password' => [
                 'required',
                 'string',
@@ -78,9 +76,7 @@ class RegisterController extends Controller
             // Find the user by ID
             $user = new User();
             $user->name = $request->input('name');
-            $user->gender = $request->input('gender');
             $user->email = $request->input('email');
-            $user->number = $request->input('number');
             $user->password = Hash::make($request->input('password')); // Hash the password
             $user->agree_to_terms = $request->input('agree_to_terms');
 
@@ -88,7 +84,7 @@ class RegisterController extends Controller
 
             $token = JWTAuth::fromUser($user);
 
-            $this->sendOtp($user);
+            // $this->sendOtp($user);
 
 
             $responseData = [

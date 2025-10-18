@@ -1,0 +1,20 @@
+name: Deploy Private GitHub repository to servers
+on:
+  push:
+    branches:
+      - main
+jobs:
+  deploy-to-softvence:
+    name: Deploy to Softvence server
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v2.1.0
+        with:
+          fetch-depth: 2
+      - name: Deploy to Softvence
+        uses: SamKirkland/FTP-Deploy-Action@4.3.0
+        with:
+          server: ftp.softvencefsd.xyz
+          username: softvence_cbowmanc@softvencefsd.xyz
+          password: "softvence_cbowmanc"
