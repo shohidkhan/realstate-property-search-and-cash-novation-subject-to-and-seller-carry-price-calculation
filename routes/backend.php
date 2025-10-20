@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Web\Backend\CMS\Home\BannerController;
+use App\Http\Controllers\Web\Backend\CMS\HomeHowWorkController;
 use App\Http\Controllers\Web\Backend\DashboardController;
 use App\Http\Controllers\Web\Frontend\HomeController;
 use Illuminate\Support\Facades\Route;
@@ -11,5 +12,14 @@ Route::prefix('/cms')->name('admin.cms.')->group(function () {
     Route::controller(BannerController::class)->group(callback: function () {
         Route::get("/banner", 'index')->name('banner.index');
         Route::post("/banner/update",'update')->name('banner.update');
+    });
+
+    Route::controller(HomeHowWorkController::class)->group(function () {
+        Route::get('/home-how-work', 'index')->name('home-how-work.index');
+        Route::get('/home-how-work/create', 'create')->name('home-how-work.create');
+        Route::get('/home-how-work/{id}/edit', 'edit')->name('home-how-work.edit');
+        Route::post('/home-how-work-update', 'homeHowWorkUpdate')->name('home-how-work.update');
+        Route::post('/home-how-work/store', 'store')->name('home-how-work.store');
+        Route::post('/home-how-work/{id }/delete', 'destroy')->name('home-how-work.destroy');
     });
 });
