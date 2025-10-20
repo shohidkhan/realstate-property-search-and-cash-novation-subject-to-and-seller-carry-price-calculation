@@ -80,7 +80,7 @@ class HomeHowWorkController extends Controller
     }
     public function edit($id){
         $data   = CMS::where('page_name',PageEnum::HOME)->where('section_name',SectionEnum::HOME_HOW_WORKS)->where('id',$id)->first();
-        return view('backend.layouts.cms.home_how_work.edit');
+        return view('backend.layouts.cms.home_how_work.edit',compact('data'));
     }
 
     public function store(Request $request){
@@ -98,5 +98,27 @@ class HomeHowWorkController extends Controller
         ]);
 
         return redirect()->route('admin.cms.home-how-work.index')->with('t-success', 'Data created successfully');
+    }
+
+    public function update(Request $request){
+        $request->validate([
+            'title' => 'required',
+            'description' => 'required',
+        ]);
+
+        CMS::where('id',$request->id)->update([
+            'title' => $request->title,
+            'description' => $request->description
+        ]);
+
+        return redirect()->route('admin.cms.home-how-work.index')->with('t-success', 'Data updated successfully');
+    }
+
+    public function destroy($id){
+        CMS::where('id',$id)->delete();
+        return response()->json([
+            'success' => true,
+            'message' => 'Data deleted successfully.',
+        ]);
     }
 }

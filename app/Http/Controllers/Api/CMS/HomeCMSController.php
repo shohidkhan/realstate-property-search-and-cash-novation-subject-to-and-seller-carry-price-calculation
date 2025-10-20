@@ -6,6 +6,7 @@ use App\Enum\PageEnum;
 use App\Enum\SectionEnum;
 use App\Http\Controllers\Controller;
 use App\Models\CMS;
+use App\Models\Testimonial;
 use App\Traits\ApiResponse;
 use Illuminate\Http\Request;
 
@@ -15,8 +16,14 @@ class HomeCMSController extends Controller
     public function index(){
         $banner = CMS::select('title','description','background_image')->where('page_name', PageEnum::HOME)->where('section_name', SectionEnum::HOME_BANNER)->first();
 
+        $howWork = CMS::select('title','sub_title','description')->where('page_name', PageEnum::HOME)->where('section_name', SectionEnum::HOME_HOW_WORK)->first();
+        $howWorkItems = CMS::select('title','description')->where('page_name', PageEnum::HOME)->where('section_name', SectionEnum::HOME_HOW_WORKS)->get();
+        $testimonials  = Testimonial::latest()->take(3)->get();
         $data = [
             'banner' => $banner,
+            'howWork' => $howWork,
+            'howWorkItems' => $howWorkItems,
+            'testimonials' => $testimonials
         ];
 
         return $this->success($data, 'Data retrieved successfully',200);

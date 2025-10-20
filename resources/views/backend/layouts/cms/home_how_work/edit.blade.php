@@ -1,6 +1,6 @@
 @extends('backend.app')
 @section('title', 'Home how works edit')
-@section('content')
+@section('page-content')
     <!--begin::Toolbar-->
     <div class="toolbar" id="kt_toolbar">
         <div class=" container-fluid  d-flex flex-stack flex-wrap flex-sm-nowrap">
@@ -35,10 +35,9 @@
                 <div class="col-md-12">
                     <div class="card card-body">
                         <h1 class="mb-4">Home how works edit</h1>
-                        <form action="{{ route('admin.cms.home-how-work.update', $data->id) }}" method="POST"
+                        <form action="{{ route('admin.cms.home-how-work.updates', $data->id) }}" method="POST"
                             enctype="multipart/form-data">
                             @csrf
-                            @method('PUT')
                             <div class="mt-4">
                                 <label for="title" class="form-label">title</label>
                                 <input name="title" id="title"
