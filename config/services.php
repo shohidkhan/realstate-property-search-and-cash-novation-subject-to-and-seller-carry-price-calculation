@@ -26,6 +26,10 @@ return [
 
     'resend' => [
         'key' => env('RESEND_KEY'),
+        'baseurl' => 'https://api.gateway.attomdata.com',
+    ],
+    'atom' => [
+        'api_key' => env('ATTOM_API_KEY'),
     ],
 
     'slack' => [

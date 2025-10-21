@@ -3,7 +3,9 @@
 use App\Http\Controllers\Api\Auth\LoginController;
 use App\Http\Controllers\Api\Auth\RegisterController;
 use App\Http\Controllers\Api\CMS\HomeCMSController;
+use App\Http\Controllers\Api\PropertySearchController;
 use App\Http\Controllers\Api\SocialAuthController;
+use App\Http\Controllers\Api\UserController;
 // use App\Http\Controllers\Web\Backend\Settings\DynamicPageController;
 
 /*
@@ -48,6 +50,20 @@ Route::controller(LoginController::class)->prefix('users/login')->group(function
 
     // Reset Password
     Route::post('/reset-password', 'resetPassword');
+});
+
+Route::middleware('jwt.verify')->group(function () {
+
+    // User Data
+    Route::get('/user-data', [UserController::class, 'userData']);
+
+    // User Update
+    Route::post('/user-update/{id}', [UserController::class, 'userUpdate']);
+
+
+    Route::controller(PropertySearchController::class)->group(function () {
+        Route::post('/property-search', 'propertySearch');
+    });
 });
 
 // Route::controller(SitesettingController::class)->group(function () {
