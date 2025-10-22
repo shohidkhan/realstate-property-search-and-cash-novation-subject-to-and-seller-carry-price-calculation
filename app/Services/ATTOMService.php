@@ -16,6 +16,8 @@ class ATTOMService
 
     public function getPropertyDetails($address1, $address2)
     {
+
+        // return [$address1, $address2];
         $baseUrl = config('services.resend.baseurl');
         $response = Http::withHeaders([
             'accept' => 'application/json',
@@ -23,6 +25,8 @@ class ATTOMService
             'apikey' => config('services.atom.api_key' ),
         ])->timeout(30)
           ->get("$baseUrl/propertyapi/v1.0.0/sale/detail?address1=$address1&address2=$address2");
+
+        //   return $response->json();
 
        return $response->json()['property'][0] ?? null;
     }
@@ -47,6 +51,8 @@ class ATTOMService
         //       'radius' => $radius,
         //       'days' => $days,
         //   ]);
+
+        // return $response->json();
 
          $salesData = $response->json()['RESPONSE_GROUP']['RESPONSE']['RESPONSE_DATA']['PROPERTY_INFORMATION_RESPONSE_ext']['SUBJECT_PROPERTY_ext']['PROPERTY'];
 
@@ -91,5 +97,7 @@ class ATTOMService
         $saleAmount = $property['sale']['saleAmountData']['saleAmt'] ?? null;
 
         return $property['sale']['amount']['saleamt'];
+
+        // return $property;
     }
 }

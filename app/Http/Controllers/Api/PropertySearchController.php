@@ -27,10 +27,21 @@ class PropertySearchController extends Controller
         $address1 = trim($parts[0]);                 // Street
         $address2 = trim($parts[1] ?? '');           // City, State
 
+        // return $address1;
+
         $property = $this->attom->getPropertyDetails($address1, $address2);
+
+        return $property;
+
+        // return $property;
         $bedrooms = $property['building']['rooms']['beds'] ?? null;
         $bathrooms = $property['building']['rooms']['bathstotal'] ?? null;
         $squareFootage = $property['building']['size']['livingsize'] ?? null;
+
+        if($bedrooms == null || $bathrooms == null ||  $squareFootage == null){
+            return $this->error([],'Property details not found.', 404);
+        }
+
 
         $result = [
             'bedrooms' => $bedrooms,
@@ -40,13 +51,16 @@ class PropertySearchController extends Controller
 
         $cashInvestorPrice = $this->attom->getCashInvestorPrice($property);
         $cashOfferPrice = $this->calculateCashOfferPrice($cashInvestorPrice);
+        // return $cashOfferPrice;
 
 
         $propertyCurrentValues = $this->attom->getPropertyCurrentValues($address1, $address2);
-
+        // return $propertyCurrentValues;
         $novationOfferRange = $this->calculateNovation($propertyCurrentValues);
 
         $comps = $this->attom->getComparableProperties($property);
+
+        // return $comps;
 
         $data = [
             'property_details' => $result,
@@ -69,6 +83,10 @@ class PropertySearchController extends Controller
     }
 
     protected function calculateNovation($price){
+
+        if($price == null){
+            return "N/A";
+        }
         $price  = $price * 0.9;
         $firstDeduction = round($price) - 35000;
         $secondDeduction = round($price) - 10000;
