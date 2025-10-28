@@ -20,6 +20,7 @@ return new class extends Migration
             $table->enum('role', ['admin', 'user'])->default('user');
             $table->string('avatar')->nullable();
             $table->boolean('agree_to_terms')->default(false);
+            $table->boolean('is_trial')->default(false);
             $table->rememberToken();
             $table->timestamps();
         });

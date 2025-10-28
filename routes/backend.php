@@ -3,6 +3,7 @@
 use App\Http\Controllers\Web\Backend\CMS\Home\BannerController;
 use App\Http\Controllers\Web\Backend\CMS\HomeHowWorkController;
 use App\Http\Controllers\Web\Backend\DashboardController;
+use App\Http\Controllers\Web\Backend\PlanController;
 use App\Http\Controllers\Web\Backend\Testimonial\TestimonialController;
 use App\Http\Controllers\Web\Frontend\HomeController;
 use Illuminate\Support\Facades\Route;
@@ -27,3 +28,6 @@ Route::prefix('/cms')->name('admin.cms.')->group(function () {
 
 });
 Route::resource('/testimonial',TestimonialController::class)->names('admin.testimonial');
+
+
+Route::resource('/plan',PlanController::class)->names('admin.plan');

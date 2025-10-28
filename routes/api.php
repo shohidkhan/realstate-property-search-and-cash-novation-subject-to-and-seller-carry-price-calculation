@@ -3,8 +3,10 @@
 use App\Http\Controllers\Api\Auth\LoginController;
 use App\Http\Controllers\Api\Auth\RegisterController;
 use App\Http\Controllers\Api\CMS\HomeCMSController;
+use App\Http\Controllers\Api\PlanController;
 use App\Http\Controllers\Api\PropertySearchController;
 use App\Http\Controllers\Api\SocialAuthController;
+use App\Http\Controllers\Api\SubscriptionController;
 use App\Http\Controllers\Api\UserController;
 // use App\Http\Controllers\Web\Backend\Settings\DynamicPageController;
 
@@ -58,12 +60,17 @@ Route::middleware('jwt.verify')->group(function () {
     Route::get('/user-data', [UserController::class, 'userData']);
 
     // User Update
-    Route::post('/user-update/{id}', [UserController::class, 'userUpdate']);
+    Route::post('/user-update', [UserController::class, 'userUpdate']);
+    Route::post('/change-password', [UserController::class, 'changePassword']);
+
+    Route::get("/logout",[UserController::class,'logoutUser']);
 
 
     Route::controller(PropertySearchController::class)->group(function () {
         Route::post('/property-search', 'propertySearch');
     });
+
+     Route::post('/subscribe', [SubscriptionController::class, 'createCheckout']);
 });
 
 // Route::controller(SitesettingController::class)->group(function () {
@@ -88,3 +95,6 @@ Route::middleware('jwt.verify')->group(function () {
 
 
 Route::get("/home-content",[HomeCMSController::class,'index']);
+
+Route::get("/plans",action: [PlanController::class,'index']);
+Route::post('/fanbasis/webhook', [SubscriptionController::class, 'handleWebhook'])->name('api.fanbasis.webhook');

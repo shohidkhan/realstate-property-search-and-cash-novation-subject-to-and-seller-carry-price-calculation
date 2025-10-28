@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use App\Models\User;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Validator;
 use App\Traits\ApiResponse;
 use Illuminate\Support\Facades\Auth;
@@ -23,7 +24,7 @@ class UserController extends Controller
     public function userData()
     {
 
-        $user = User::select(['id', 'is_premium', 'name', 'email', 'role', 'avatar', 'number', 'address', 'lat', 'long', 'gender', 'agree_to_terms', 'created_at'])->find(auth()->user()->id);
+        $user = User::select(['id','name', 'email', 'role', 'avatar', 'agree_to_terms', 'is_trial'])->find(auth()->user()->id);
         if (!$user) {
             return $this->error([], 'User Not Found', 404);
         }
@@ -37,15 +38,13 @@ class UserController extends Controller
      * @return \Illuminate\Http\JsonResponse  JSON response with success or error.
      */
 
-    public function userUpdate(Request $request, int $id)
+    public function userUpdate(Request $request)
     {
 
         $validator = Validator::make($request->all(), [
             'avatar' => 'nullable|image|mimes:jpeg,png,gif|max:5120',
             'name' => 'required|string|max:255',
-            'gender' => 'required|in:male,female,other',
-            'number' => 'required|numeric',
-            'address' => 'required|string',
+            'email' => 'required|email|max:255|unique:users,email,' . auth()->user()->id,
         ]);
 
         if ($validator->fails()) {
@@ -54,7 +53,7 @@ class UserController extends Controller
 
         try {
             // Find the user by ID
-            $user = User::select(['id', 'is_premium', 'name', 'email', 'role', 'avatar', 'number', 'address', 'lat', 'long', 'gender', 'agree_to_terms', 'created_at'])->find($id);
+            $user = User::select(['id', 'name', 'email', 'role', 'avatar','agree_to_terms', 'is_trial'])->find(auth()->user()->id);
 
             if ($request->hasFile('avatar')) {
 
@@ -77,9 +76,7 @@ class UserController extends Controller
             }
 
             $user->name = $request->name;
-            $user->gender = $request->gender;
-            $user->number = $request->number;
-            $user->address = $request->address;
+            $user->email = $request->email;
             $user->avatar = $imageName;
 
             $user->save();
@@ -100,7 +97,7 @@ class UserController extends Controller
     {
 
         try {
-            auth()->guard('api')->logout();
+            JWTAuth::invalidate(JWTAuth::getToken());
 
             return $this->success([], 'Successfully logged out', '200');
         } catch (\Exception $e) {
@@ -137,5 +134,29 @@ class UserController extends Controller
         } catch (\Exception $e) {
             return $this->error([], $e->getMessage(), 500);
         }
+    }
+
+
+    public function changePassword(Request $request)
+    {
+        $validator = Validator::make($request->all(), [
+            'current_password' => 'required|string',
+            'password' => 'required|string|min:8',
+        ]);
+
+        if ($validator->fails()) {
+            return $this->error([], $validator->errors()->first(), 422);
+        }
+
+        $user = auth()->user();
+
+        if (!password_verify($request->current_password, $user->password)) {
+            return $this->error([], 'Current password is incorrect', 400);
+        }
+
+        $user->password = Hash::make($request->password);
+        $user->save();
+
+        return $this->success([], 'Password changed successfully', 200);
     }
 }

@@ -91,7 +91,7 @@ class LoginController extends Controller
      * @return \Illuminate\Http\JsonResponse  JSON response with success or error.
      */
 
-    public function emailVarify(Request $request) {
+    public function emailVerify(Request $request) {
 
         $validator = Validator::make($request->all(), [
             'email' => 'required|email|exists:users,email',
@@ -148,7 +148,7 @@ class LoginController extends Controller
      * @param  \Illuminate\Http\Request  $request
      * @return \Illuminate\Http\JsonResponse
      */
-    public function otpVarify(Request $request) {
+    public function otpVerify(Request $request) {
 
         // Validate the request
         $validator = Validator::make($request->all(), [

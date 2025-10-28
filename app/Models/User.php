@@ -59,4 +59,26 @@ class User extends Authenticatable implements JWTSubject
         'id' => 'integer',
     ];
 
+
+    public function subscriptions()
+{
+    return $this->hasMany(\App\Models\Subscription::class);
+}
+
+public function currentSubscription()
+{
+    return $this->subscriptions()->latest()->first();
+}
+
+public function hasActiveAccess()
+{
+    $sub = $this->currentSubscription();
+    if(!$sub) return false;
+
+    if ($sub->status === 'active') return true;
+    if ($sub->status === 'trial' && $sub->trial_end_at && $sub->trial_end_at->isFuture()) return true;
+
+    return false;
+}
+
 }

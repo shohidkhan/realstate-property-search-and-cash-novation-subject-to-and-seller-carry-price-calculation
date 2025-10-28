@@ -26,10 +26,11 @@ return [
 
     'resend' => [
         'key' => env('RESEND_KEY'),
-        'baseurl' => 'https://api.gateway.attomdata.com',
+
     ],
     'atom' => [
         'api_key' => env('ATTOM_API_KEY'),
+        'baseurl' => 'https://api.gateway.attomdata.com',
     ],
 
     'slack' => [
@@ -37,6 +38,11 @@ return [
             'bot_user_oauth_token' => env('SLACK_BOT_USER_OAUTH_TOKEN'),
             'channel' => env('SLACK_BOT_USER_DEFAULT_CHANNEL'),
         ],
+    ],
+
+    'fanbasis' => [
+        'key' => env('FANBASIS_API_KEY'),
+        'env' => env('FANBASIS_ENV', 'sandbox'),
     ],
 
 ];

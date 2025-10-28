@@ -97,7 +97,7 @@ class RegisterController extends Controller
                 'token'    => $token,
             ];
 
-            return $this->success($responseData, 'Verification email sent', 201);
+            return $this->success($responseData, 'Account created successfully', 201);
         } catch (\Exception $e) {
             return $this->error([], $e->getMessage(), 500);
         }
