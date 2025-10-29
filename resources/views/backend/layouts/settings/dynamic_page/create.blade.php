@@ -51,7 +51,7 @@
 
                         <div class="mt-4 input-style-1">
                             <label for="page_content">Content:</label>
-                            <textarea placeholder="Type here..." id="summernote" name="page_content"
+                            <textarea placeholder="Type here..." id="description" name="page_content"
                                 class="form-control @error('page_content') is-invalid @enderror">
                                     {{ old('page_content') }}
                                 </textarea>
@@ -72,4 +72,15 @@
         </div>
     </div>
 </div>
+
 @endsection
+
+@push('script')
+<script>
+     ClassicEditor
+            .create(document.querySelector('#description'))
+            .catch(error => {
+                console.error(error);
+            });
+</script>
+@endpush

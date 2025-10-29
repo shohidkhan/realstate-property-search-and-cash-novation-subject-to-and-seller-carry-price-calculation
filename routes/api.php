@@ -3,12 +3,13 @@
 use App\Http\Controllers\Api\Auth\LoginController;
 use App\Http\Controllers\Api\Auth\RegisterController;
 use App\Http\Controllers\Api\CMS\HomeCMSController;
+use App\Http\Controllers\Api\DynamicPageController;
 use App\Http\Controllers\Api\PlanController;
 use App\Http\Controllers\Api\PropertySearchController;
 use App\Http\Controllers\Api\SocialAuthController;
 use App\Http\Controllers\Api\SubscriptionController;
 use App\Http\Controllers\Api\UserController;
-// use App\Http\Controllers\Web\Backend\Settings\DynamicPageController;
+// use App\Http\Controllers\Api\DynamicPageController;
 
 /*
 |--------------------------------------------------------------------------
@@ -78,10 +79,10 @@ Route::middleware('jwt.verify')->group(function () {
 // });
 
 // Dynamic Page
-// Route::controller(DynamicPageController::class)->group(function () {
-//     Route::get('/dynamic-pages', 'dynamicPages');
-//     Route::get('/dynamic-pages/single/{slug}', 'single');
-// });
+Route::controller(DynamicPageController::class)->group(function () {
+    Route::get('/dynamic-pages', 'dynamicPages');
+    Route::get('/dynamic-pages/single/{slug}', 'single');
+});
 
 // Social Links
 // Route::controller(SocialLinkController::class)->group(function () {

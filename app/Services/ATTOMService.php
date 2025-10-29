@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Str;
 
 class ATTOMService
 {
@@ -34,18 +35,13 @@ class ATTOMService
     public function getComparableProperties($latitude, $longitude)
     {
         $baseUrl = config('services.atom.baseurl');
-        // $street = $property['address']['line1'];
-        // $city = $property['address']['locality'];
-        // $state = $property['address']['countrySubd'];
-        // $zip = $property['address']['postal1'];
-        // $county = $property['area']['countrysecsubd'];
         $response = Http::withHeaders([
              'accept' => 'application/json',
             'content-type' => 'application/json',
             'apikey' => config('services.atom.api_key' ),
         ])->timeout(60)
-        ->get("{$baseUrl}/propertyapi/v1.0.0/sale/snapshot?latitude=$latitude&longitude=$longitude");
-        // ->get("{$baseUrl}/propertyapi/v1.0.0/sale/snapshot?geoIdV4=$cityGeoCode");
+        ->get("{$baseUrl}/propertyapi/v1.0.0/sale/snapshot?latitude=$latitude&longitude=$longitude&radius=0.5");
+
 
          $salesData = $response->json()['property'];
         //  return $salesData;
@@ -62,13 +58,19 @@ class ATTOMService
                 }
 
                 $results[] = [
+                    'attom_id' => $item['identifier']['attomId'] ,
                     'address' => $address,
                     'sale_amount' => $amount,
                 ];
             }
         }
 
-        return $results;
+        // return $results;
+
+
+        $mortgageFiltered = $this->mortgageFilter($results);
+
+        return $mortgageFiltered;
     }
 
     public function getPropertyCurrentValues($address1, $address2)
@@ -151,5 +153,53 @@ class ATTOMService
           $dataResponse = $response->json();
 
           return $dataResponse['property'][0]['mortgage']['amount'] ?? null;
+    }
+
+
+    protected function mortgageFilter($properties) {
+
+        // return $properties;
+       $filtered = [];
+
+        foreach($properties as $prop) {
+            $attomId = $prop['attom_id'];
+
+            $response = Http::withHeaders([
+                'accept' => 'application/json',
+                'apikey' => config('services.atom.api_key'),
+            ])->get("https://api.gateway.attomdata.com/propertyapi/v1.0.0/property/detailmortgageowner?attomid={$attomId}");
+
+            $data = $response->json()['property'][0] ?? null;
+
+                // return $data;
+
+            if(!$data) continue;
+
+            $mortgage = $data['mortgage'] ?? null;
+
+            $suffixes = ['LLC', 'Inc', 'Corp', 'LP', 'LLP', 'Holdings', 'Properties', 'Investments', 'Capital', 'Enterprises'];
+            if(!isset($mortgage['amount'])  || $mortgage['amount'] == 0) {
+                // No mortgage → keep
+                $ownerName  = $data['owner']['owner1']['fullname'];
+
+                $hasSuffix = Str::contains($ownerName, $suffixes);
+
+                if($hasSuffix) {
+                    $filtered[] = $prop ;
+                }
+            }
+            elseif(isset($mortgage['term']) && $mortgage['term'] <= 18) {
+                // Mortgage term < 18 → keep
+                $ownerName  = $data['owner']['owner1']['fullname'];
+
+                $hasSuffix = Str::contains($ownerName, $suffixes);
+                if($hasSuffix) {
+                    $filtered[] = $prop ;
+                }
+            }
+        }
+
+        return $filtered;
+
     }
 }

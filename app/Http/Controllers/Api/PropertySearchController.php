@@ -56,7 +56,7 @@ class PropertySearchController extends Controller
         // return $property;
         $bedrooms = $property['building']['rooms']['beds'] ?? null;
         $bathrooms = $property['building']['rooms']['bathstotal'] ?? null;
-        $squareFootage = $property['building']['size']['grosssize'] ?? null;
+        $squareFootage = $property['building']['size']['livingsize'] ?? null;
 
         if($bedrooms == null || $bathrooms == null ||  $squareFootage == null){
             return $this->error([],'Property details not found.', 404);
@@ -87,6 +87,7 @@ class PropertySearchController extends Controller
 
         $comps = $this->attom->getComparableProperties($latitude,$longitude);
         // $comps = $this->attom->getComparableProperties($cityGeoCode);
+        return $comps;
 
         // estimatedMarketRental value per month
 

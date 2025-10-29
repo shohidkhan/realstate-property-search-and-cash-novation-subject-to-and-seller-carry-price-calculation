@@ -22,6 +22,7 @@
 <script src="{{ asset('backend') }}/assets/js/toastr.min.js"></script>
 <script src="{{ asset('backend') }}/assets/js/summernote.js"></script>
 <script src="{{ asset('backend') }}/assets/js/app.js"></script>
+<script src="{{ asset('backend') }}/assets/js/chekeditor.js"></script>
 
 {{-- toastr start --}}
 <script>
