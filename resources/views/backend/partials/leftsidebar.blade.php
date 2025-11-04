@@ -37,7 +37,7 @@
                 <li class="menu-title" key="t-apps">Apps</li>
 
                 <li
-                    class="{{ request()->routeIs(['admin.cms.banner.*', 'admin.cms.home-how-work.*', 'admin.testimonial.*']) ? 'mm-active sidebarParentActive' : '' }}">
+                    class="{{ request()->routeIs(['admin.cms.banner.*', 'admin.cms.home-how-work.*', 'admin.testimonial.*', 'admin.cms.pricing.index', 'admin.cms.account.index']) ? 'mm-active sidebarParentActive' : '' }}">
                     <a href="javascript: void(0);" class="has-arrow waves-effect" style="color: #000">
                         <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"
                             fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
@@ -61,9 +61,19 @@
                                 key="t-invoice-list">How works</a>
                         </li>
                         <li>
+                            <a href="{{ route('admin.cms.pricing.index') }}"
+                                class="{{ request()->routeIs(['admin.cms.pricing.index']) ? 'active' : '' }}"
+                                key="t-invoice-list">Pricing</a>
+                        </li>
+                        <li>
                             <a href="{{ route('admin.testimonial.index') }}"
                                 class="{{ request()->routeIs(['admin.testimonial.index']) ? 'active' : '' }}"
                                 key="t-invoice-list">Testimonial</a>
+                        </li>
+                        <li>
+                            <a href="{{ route('admin.cms.account.index') }}"
+                                class="{{ request()->routeIs(['admin.cms.account.index']) ? 'active' : '' }}"
+                                key="t-invoice-list">Create Account</a>
                         </li>
 
                     </ul>

@@ -14,6 +14,7 @@ return new class extends Migration
         Schema::create('plans', function (Blueprint $table) {
             $table->id();
             $table->string('name');
+            $table->string('slug')->unique();
             $table->decimal('price', 8, 2); // price in USD
             $table->string('description')->nullable();
             $table->json('features'); // store plan features

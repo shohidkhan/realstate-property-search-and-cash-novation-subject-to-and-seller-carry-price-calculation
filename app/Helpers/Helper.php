@@ -133,3 +133,114 @@ function generateUniqueSKU($table, $column, $length = 10)
 
     return $randomString;
 }
+
+
+  function parseAddress(string $fullAddress): array
+    {
+        $parts = array_map('trim', explode(',', $fullAddress));
+        return [
+            $parts[0] ?? '',
+            $parts[1] ?? '',
+            $parts[2] ?? '',
+        ];
+    }
+
+    /**
+     * Check if ATTOM property response is valid.
+     */
+     function isValidProperty($property): bool
+    {
+        if (is_object($property) && method_exists($property, 'getData')) {
+            $data = $property->getData();
+            return $data->status !== false;
+        }
+
+        return isset($property['address']);
+    }
+
+    /**
+     * Extracts key property attributes into a simplified array.
+     */
+     function extractPropertyDetails(array $property): array
+    {
+        $street    = $property['address']['line1'] ?? '';
+        $city      = $property['address']['locality'] ?? '';
+        $zipcode   = $property['address']['postal1'] ?? '';
+        $country   = $property['address']['country'] ?? '';
+        $state     = $property['address']['countrySubd'] ?? '';
+
+        $geoCode   = $property['location']['geoIdV4']['CS'] ?? null;
+        $latitude  = $property['location']['latitude'] ?? null;
+        $longitude = $property['location']['longitude'] ?? null;
+
+        $rooms = $property['building']['rooms'] ?? [];
+        $size  = $property['building']['size'] ?? [];
+
+        $bedrooms      = $rooms['beds'] ?? null;
+        $bathrooms     = $rooms['bathstotal'] ?? null;
+        $squareFootage = $size['livingsize'] ?? null;
+        $totalRooms    = $rooms['roomsTotal'] ?? null;
+
+
+        // return ['bathroom' => $bathrooms,'bedroom'=>$bedrooms,'totalrooms'=>$totalRooms];
+
+        // Estimate missing values
+        if (!$bedrooms && $totalRooms && $bathrooms) {
+            $bedrooms = $totalRooms - $bathrooms;
+        }
+        if (!$bathrooms && $totalRooms && $bedrooms) {
+            $bathrooms = $totalRooms - $bedrooms;
+        }
+
+        return [
+            'street'         => $street,
+            'city'           => $city,
+            'state'          => $state,
+            'zipcode'        => $zipcode,
+            'country'        => $country,
+            'geo_code'       => $geoCode,
+            'latitude'       => $latitude,
+            'longitude'      => $longitude,
+            'bedrooms'       => $bedrooms,
+            'bathrooms'      => $bathrooms,
+            'square_footage' => $squareFootage,
+        ];
+    }
+
+    /**
+     * Calculate average cash offer range based on comparable sales.
+     */
+     function calculateCashOfferPrice(array $properties): string
+    {
+        if (empty($properties)) {
+            return 'N/A';
+        }
+
+        $total = array_sum(array_column($properties, 'sale_amount'));
+        $count = count($properties);
+        if ($count === 0) {
+            return 'N/A';
+        }
+
+        $avgPrice = $total / $count;
+        $low  =round( max(0, $avgPrice - 35000));
+        $high = round(max(0, $avgPrice - 10000));
+
+        return sprintf('$%s - $%s', number_format($low, 2), number_format($high, 2));
+    }
+
+    /**
+     * Calculate Novation offer range based on property market value.
+     */
+     function calculateNovation(?float $price): string
+    {
+        if (!$price) {
+            return 'N/A';
+        }
+
+        $adjusted = $price * 0.82;
+        $low  = round($adjusted) - 35000;
+        $high = round($adjusted) - 10000;
+
+        return sprintf('$%d - $%d', $low, $high);
+    }

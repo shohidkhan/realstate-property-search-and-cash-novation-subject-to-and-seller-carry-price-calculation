@@ -20,8 +20,8 @@ return new class extends Migration
             $table->string('fanbasis_subscription_id');
             $table->string('session_id');
             $table->enum('status', ['trial','active','expired','canceled','pending']);
-            $table->timestamp('trial_end_date')->nullable();
-            $table->timestamp('end_date')->nullable();
+            $table->timestamp('trial_end_at')->nullable();
+            $table->timestamp('end_at')->nullable();
             $table->timestamps();
         });
     }

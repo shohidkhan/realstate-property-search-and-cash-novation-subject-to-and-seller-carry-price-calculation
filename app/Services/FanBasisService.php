@@ -34,7 +34,7 @@ class FanBasisService
                     ->asJson()
                     ->post("{$this->base}/checkout-sessions", $payload);
 
-        return $resp->json();
+        return $resp;
     }
 
     // optional useful methods

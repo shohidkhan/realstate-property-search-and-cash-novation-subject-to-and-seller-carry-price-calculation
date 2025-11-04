@@ -1,7 +1,9 @@
 <?php
 
+use App\Http\Controllers\Web\Backend\CMS\CreateAccountController;
 use App\Http\Controllers\Web\Backend\CMS\Home\BannerController;
 use App\Http\Controllers\Web\Backend\CMS\HomeHowWorkController;
+use App\Http\Controllers\Web\Backend\CMS\PricingController;
 use App\Http\Controllers\Web\Backend\DashboardController;
 use App\Http\Controllers\Web\Backend\PlanController;
 use App\Http\Controllers\Web\Backend\Testimonial\TestimonialController;
@@ -24,6 +26,15 @@ Route::prefix('/cms')->name('admin.cms.')->group(function () {
         Route::post('/home-how-work-update', 'homeHowWorkUpdate')->name('home-how-work.update');
         Route::post('/home-how-work/store', 'store')->name('home-how-work.store');
         Route::delete('/home-how-work/{id}/delete', 'destroy')->name('home-how-work.destroy');
+    });
+
+    Route::controller(PricingController::class)->group(function () {
+        Route::get('/pricing', 'index')->name('pricing.index');
+        Route::post('/pricing/update', 'update')->name('pricing.update');
+    });
+    Route::controller(CreateAccountController::class)->group(function () {
+        Route::get('/account', 'index')->name('account.index');
+        Route::post('/account/update', 'update')->name('account.update');
     });
 
 });

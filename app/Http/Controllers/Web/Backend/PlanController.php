@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Web\Backend;
 use App\Http\Controllers\Controller;
 use App\Models\Plan;
 use Illuminate\Http\Request;
+use Illuminate\Support\Str;
 
 class PlanController extends Controller
 {
@@ -40,6 +41,7 @@ class PlanController extends Controller
 
         Plan::create([
             'name' => $request->name,
+            'slug' => Str::slug($request->name),
             'price' => $request->price,
             'description' => $request->description,
             'features' => json_encode($request->features),
@@ -59,16 +61,15 @@ class PlanController extends Controller
     /**
      * Show the form for editing the specified resource.
      */
-    public function edit(string $id)
+    public function edit(Plan $plan)
     {
-        $data = Plan::findOrFail($id);
-        return view('backend.layouts.plan.edit',compact('data'));
+        return view('backend.layouts.plan.edit',compact('plan'));
     }
 
     /**
      * Update the specified resource in storage.
      */
-    public function update(Request $request, string $id)
+    public function update(Request $request, Plan $plan)
     {
         $request->validate([
             'name' => 'required|string|max:255',
@@ -81,7 +82,6 @@ class PlanController extends Controller
         // return $request->all();
 
 
-        $plan = Plan::findOrFail($id);
         $plan->name = $request->name;
         $plan->price = $request->price;
         $plan->description = $request->description;

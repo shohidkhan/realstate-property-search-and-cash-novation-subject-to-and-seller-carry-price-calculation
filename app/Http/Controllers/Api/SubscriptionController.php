@@ -6,12 +6,14 @@ use App\Http\Controllers\Controller;
 use App\Models\Plan;
 use App\Models\Subscription;
 use App\Services\FanBasisService;
+use App\Traits\ApiResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Facades\Log;
 
 class SubscriptionController extends Controller
 {
+    use ApiResponse;
     protected $fan;
 
     public function __construct(FanBasisService $fan)
@@ -62,7 +64,7 @@ class SubscriptionController extends Controller
 
         $resp = $this->fan->createCheckoutSession($payload);
 
-        // return $resp;
+        return $resp;
 
         if (!isset($resp['data']['payment_link'])) {
             Log::error('Fanbasis Checkout Failed', ['response' => $resp]);
@@ -79,7 +81,7 @@ class SubscriptionController extends Controller
             'session_id' => $resp['data']['checkout_session_id'],
             'fanbasis_subscription_id' => $resp['data']['id'] ?? null,
             'status' => $freeTrialDays > 0 ? 'trial' : 'pending',
-            'trial_end_date' => $freeTrialDays > 0 ? now()->addDays($freeTrialDays) : null,
+            'trial_end_at' => $freeTrialDays > 0 ? now()->addDays($freeTrialDays) : null,
         ]);
 
         // Mark trial used
@@ -122,14 +124,14 @@ class SubscriptionController extends Controller
             case 'subscription.started':
                 $subscription->update([
                     'status' => 'active',
-                    'subscription_ends_at' => now()->addMonth(),
+                    'end_at' => now()->addMonth(),
                 ]);
                 break;
 
             case 'subscription.renewed':
                 $subscription->update([
                     'status' => 'active',
-                    'subscription_ends_at' => now()->addMonth(),
+                    'end_at' => now()->addMonth(),
                 ]);
                 break;
 
@@ -141,5 +143,28 @@ class SubscriptionController extends Controller
         }
 
         return response()->json(['message' => 'ok']);
+    }
+
+    public function cancelSubscription(Request $request){
+
+        $user = auth()->user();
+
+        if(!$user->currentSubscription()){
+            return $this->error([], 'You have no active subscription', 400);
+        }
+        $subscription = $user->currentSubscription();
+
+        $sessionId = $subscription->session_id;
+        $subscriptionId = $subscription->fanbasis_subscription_id;
+
+         $resp = $this->fan->cancelSubscription($sessionId, $subscriptionId);
+
+         if (isset($resp['status']) && $resp['status'] === 'success') {
+            $subscription->update([
+                'status' => 'cancelled'
+            ]);
+
+            return $this->error($resp['data'] ?? [], 'Subscription cancelled successfully', 200);
+        }
     }
 }

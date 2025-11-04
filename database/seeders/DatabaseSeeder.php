@@ -21,5 +21,8 @@ class DatabaseSeeder extends Seeder
         $this->call(HomeHowWorkSeeder::class);
         $this->call(TestimonialSeeder::class);
         $this->call(PlanSeeder::class);
+        $this->call(PricingSeeder::class);
+        $this->call(AccountSeeder::class);
+        $this->call(SubscriptionSeeder::class);
     }
 }

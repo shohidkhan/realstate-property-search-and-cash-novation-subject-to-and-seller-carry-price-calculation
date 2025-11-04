@@ -16,12 +16,12 @@ class SystemSettingSeeder extends Seeder
         SystemSetting::insert([
             [
                 'id'             => 1,
-                'title'          => 'The Title',
+                'title'          => 'REI DEAL DESK LLC',
                 'email'          => 'support@gmail.com',
-                'system_name'    => 'Laravel',
-                'copyright_text' => 'Copyright © 2017 - 2024 DESIGN AND DEVELOPED BY ❤️',
-                'logo'           => null,
-                'favicon'        => null,
+                'system_name'    => 'REI DEAL DESK LLC',
+                'copyright_text' => '© 2025 REI DEAL DESK LLC. All rights reserved.',
+                'logo'           => "backend/assets/images/logo.png",
+                'favicon'        => "backend/assets/images/favicon.png",
                 'description'    => 'The Description',
                 'created_at'     => Carbon::now(),
             ],

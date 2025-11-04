@@ -34,7 +34,7 @@
                 <div class="col-md-12">
                     <div class="card card-body">
                         <h1 class="mb-4">Plan edit</h1>
-                        <form action="{{ route('admin.plan.update', $data->id) }}" method="POST"
+                        <form action="{{ route('admin.plan.update', $plan->id) }}" method="POST"
                             enctype="multipart/form-data">
                             @csrf
                             @method('PUT')
@@ -43,7 +43,7 @@
                                     <label for="name" class="form-label">Name</label>
                                     <input name="name" id="name" id="description"
                                         class="form-control @error('name') is-invalid @enderror" placeholder="Enter name"
-                                        value="{{ old('name', $data->name) }}">
+                                        value="{{ old('name', $plan->name) }}">
                                     @error('name')
                                         <span class="invalid-feedback" role="alert">
                                             <strong>{{ $message }}</strong>
@@ -54,7 +54,7 @@
                                     <label for="price" class="form-label">Price</label>
                                     <input name="price" id="price"
                                         class="form-control @error('price') is-invalid @enderror" placeholder="Enter price"
-                                        value="{{ old('price', $data->price) }}">
+                                        value="{{ old('price', $plan->price) }}">
                                     @error('price')
                                         <span class="invalid-feedback" role="alert">
                                             <strong>{{ $message }}</strong>
@@ -66,7 +66,7 @@
                                     <input name="description" id="description"
                                         class="form-control @error('description') is-invalid @enderror"
                                         placeholder="Enter description"
-                                        value="{{ old('description', $data->description) }}">
+                                        value="{{ old('description', $plan->description) }}">
                                     @error('description')
                                         <span class="invalid-feedback" role="alert">
                                             <strong>{{ $message }}</strong>
@@ -82,7 +82,7 @@
                                     </div>
 
                                     <div class="row mt-4" id="features_section">
-                                        @foreach (json_decode($data->features ?? '[]') as $feature)
+                                        @foreach (json_decode($plan->features ?? '[]') as $feature)
                                             <div class="col-lg-4 mb-3 feature-item">
                                                 <label for="features" class="form-label">Feature</label>
                                                 <div class="input-group">

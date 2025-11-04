@@ -6,7 +6,9 @@ use App\Http\Controllers\Api\CMS\HomeCMSController;
 use App\Http\Controllers\Api\DynamicPageController;
 use App\Http\Controllers\Api\PlanController;
 use App\Http\Controllers\Api\PropertySearchController;
+use App\Http\Controllers\Api\SitesettingController;
 use App\Http\Controllers\Api\SocialAuthController;
+use App\Http\Controllers\Api\SocialLinkController;
 use App\Http\Controllers\Api\SubscriptionController;
 use App\Http\Controllers\Api\UserController;
 // use App\Http\Controllers\Api\DynamicPageController;
@@ -72,11 +74,12 @@ Route::middleware('jwt.verify')->group(function () {
     });
 
      Route::post('/subscribe', [SubscriptionController::class, 'createCheckout']);
+     Route::post("/cancel-subscription", [SubscriptionController::class, 'cancelSubscription']);
 });
 
-// Route::controller(SitesettingController::class)->group(function () {
-//     Route::get('/site-settings', 'siteSettings');
-// });
+Route::controller(SitesettingController::class)->group(function () {
+    Route::get('/site-settings', 'siteSettings');
+});
 
 // Dynamic Page
 Route::controller(DynamicPageController::class)->group(function () {
@@ -85,9 +88,9 @@ Route::controller(DynamicPageController::class)->group(function () {
 });
 
 // Social Links
-// Route::controller(SocialLinkController::class)->group(function () {
-//     Route::get('/social-links', 'socialLinks');
-// });
+Route::controller(SocialLinkController::class)->group(function () {
+    Route::get('/social-links', 'socialLinks');
+});
 
 // FAQ APIs
 // Route::controller(FaqController::class)->group(function () {
